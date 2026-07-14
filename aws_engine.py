@@ -35,12 +35,24 @@ class cloud_engine:
 
         return response
     def fetch_password_policy(self):
+        try:
+            listing = self.iam_client.get_account_password_policy()
 
-        listing = self.iam_client.get_account_password_policy()
+            response = listing["PasswordPolicy"]
+                            
+            return response
+        except ClientError as e:
+            if "UnsupportedOperation" in str(e):
+               return {
+                    "MinimumPasswordLength" : 6,
+                    "RequireSymbols" : False,
+                    "RequireNumbers" : False,
+                    "RequireUppercaseCharacters" : False,
+                    "RequireLowercaseCharacters" : False
 
-        response = listing["PasswordPolicy"]
+            }
+            raise e 
 
-        return response 
     
     def public_block_related(self, bucket_name):
         

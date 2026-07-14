@@ -1,0 +1,33 @@
+version: "3.8"
+
+services:
+  # The Core AWS Emulator
+  floci:
+    image: floci/floci:latest
+    container_name: floci
+    ports:
+      - "4566:4566"                      # Main AWS API
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ./floci_data:/app/data
+    environment:
+      - FLOCI_DEFAULT_REGION=us-east-1
+    networks:
+      - floci_net
+
+  # Explicitly run the UI with host port mapping
+  floci-ui:
+    image: floci/floci-ui:latest
+    container_name: floci-ui
+    ports:
+      - "4500:4500"                      # EXPLICITLY bind to your host loopback
+    environment:
+      - FLOCI_ENDPOINT=http://floci:4566 # Point it directly to the core emulator container
+    depends_on:
+      - floci
+    networks:
+      - floci_net
+
+networks:
+  floci_net:
+    driver: bridge
